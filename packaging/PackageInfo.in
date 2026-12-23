@@ -1,0 +1,24 @@
+name			hotcores@SUFFIX@
+version			@VERSION@-1
+architecture	@ARCH@
+summary			"CPU temperature monitor"
+description		"HotCores shows the temperature, load, and frequency of each \
+core of the processor, with the lowest and highest temperature seen. On \
+64-bit systems it can show the temperature in Deskbar. It can also warn when the processor gets hot, and log to \
+a CSV file.
+
+Temperatures per core need an Intel processor and the intel_cpu_thermal driver \
+of RenkuOS. On AMD processors there is one temperature for the whole processor."
+packager		"Kevin Adams"
+vendor			"Kevin Adams"
+licenses		{ "MIT" }
+copyrights		{ "2026 Kevin Adams" }
+urls			{ "https://github.com/KevinAdams05/HotCores" }
+provides {
+	hotcores@SUFFIX@ = @VERSION@
+	app:HotCores = @VERSION@
+}
+requires {
+	haiku@SUFFIX@
+	lib:libstdc++@SUFFIX@
+}

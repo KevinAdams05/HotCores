@@ -1,0 +1,2 @@
+  Critical Temperature: 119.0 °C
+  Current Temperature: 27.8 °C

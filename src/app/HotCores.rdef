@@ -1,0 +1,20 @@
+/*
+ * Copyright 2026, the HotCores authors.
+ * SPDX-License-Identifier: MIT
+ */
+
+resource app_signature "application/x-vnd.HotCores";
+
+resource app_flags B_SINGLE_LAUNCH;
+
+resource app_version {
+	major  = 0,
+	middle = 1,
+	minor  = 0,
+	variety = B_APPV_ALPHA,
+	internal = 0,
+	short_info = "HotCores",
+	long_info = "CPU temperature monitor"
+};
+
+#include "Icon.rdef"
