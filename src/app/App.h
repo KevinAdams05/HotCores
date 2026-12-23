@@ -6,6 +6,6 @@
 #define APP_H
 
 #define kSignature "application/x-vnd.HotCores"
-#define kVersion "0.1.0"
+#define kWebsite "https://github.com/KevinAdams05/HotCores"
 
 #endif

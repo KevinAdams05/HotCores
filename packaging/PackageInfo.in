@@ -1,5 +1,5 @@
 name			hotcores@SUFFIX@
-version			@VERSION@-1
+version			@VERSION@
 architecture	@ARCH@
 summary			"CPU temperature monitor"
 description		"HotCores shows the temperature, load, and frequency of each \
@@ -15,8 +15,8 @@ licenses		{ "MIT" }
 copyrights		{ "2026 Kevin Adams" }
 urls			{ "https://github.com/KevinAdams05/HotCores" }
 provides {
-	hotcores@SUFFIX@ = @VERSION@
-	app:HotCores = @VERSION@
+	hotcores@SUFFIX@ = @PROVIDES@
+	app:HotCores = @PROVIDES@
 }
 requires {
 	haiku@SUFFIX@

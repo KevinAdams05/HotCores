@@ -12,6 +12,7 @@
 #include <unistd.h>
 
 #include "DeskbarItem.h"
+#include "LinkView.h"
 #include "MainWindow.h"
 
 
@@ -34,6 +35,7 @@ public:
 		about->AddDescription("Shows how hot, busy, and fast each core of "
 			"the processor is.");
 		about->AddCopyright(2026, "Kevin Adams");
+		AddLinkToAbout(about, "HotCores on GitHub", kWebsite);
 		about->Show();
 	}
 };
@@ -82,7 +84,7 @@ main(int argc, char** argv)
 	if (strcmp(option, "--print") == 0)
 		return Print();
 	if (strcmp(option, "--version") == 0) {
-		puts("HotCores " kVersion);
+		puts("HotCores " APP_VERSION);
 		return 0;
 	}
 	if (strcmp(option, "--deskbar") == 0
