@@ -25,6 +25,7 @@ struct RowStats {
 	float		max = 0;
 	float		load = 0;				// 0 to 1
 	uint64_t	frequency = 0;
+	bool		hasUsage = true;		// false for a sensor elsewhere
 
 	void SetTemperature(float celsius);
 	void ClearTemperature() { hasTemperature = false; }
@@ -39,15 +40,21 @@ public:
 	// "when" is in microseconds, on the same clock as activeTime advances.
 	void Update(const SensorReading& reading,
 		const std::vector<CpuSample>& cpus, int64_t when);
+	// A sensor that is not in the processor, such as the one of the mainboard.
+	// It gets a row of its own.
+	void AddOther(const std::string& name);
+	void UpdateOther(size_t index, const SensorReading& reading);
 	void ResetRange();
 
 	const RowStats& Package() const { return fPackage; }
 	const std::vector<RowStats>& Cores() const { return fRows; }
+	const std::vector<RowStats>& Others() const { return fOthers; }
 
 private:
 	std::vector<std::vector<int> > fCores;
 	std::vector<RowStats>	fRows;
 	RowStats				fPackage;
+	std::vector<RowStats>	fOthers;
 	std::vector<CpuSample>	fLastCpus;
 	int64_t					fLastWhen = 0;
 };

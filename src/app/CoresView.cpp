@@ -40,7 +40,8 @@ CoresView::CoresView()
 void
 CoresView::SetTo(const CoreStats& stats, float critical, bool fahrenheit)
 {
-	const bool resized = stats.Cores().size() != fStats.Cores().size();
+	const bool resized = stats.Cores().size() != fStats.Cores().size()
+		|| stats.Others().size() != fStats.Others().size();
 	fStats = stats;
 	fCritical = critical;
 	fFahrenheit = fahrenheit;
@@ -66,6 +67,11 @@ CoresView::Draw(BRect updateRect)
 		if (top <= updateRect.bottom && top + height >= updateRect.top)
 			_DrawRow(fStats.Cores()[i], top);
 	}
+	for (size_t i = 0; i < fStats.Others().size(); i++) {
+		float top = height * (i + fStats.Cores().size() + 2);
+		if (top <= updateRect.bottom && top + height >= updateRect.top)
+			_DrawRow(fStats.Others()[i], top);
+	}
 }
 
 
@@ -74,7 +80,8 @@ CoresView::MinSize()
 {
 	return BLayoutUtils::ComposeSize(ExplicitMinSize(),
 		BSize(ceilf(_ColumnWidth() * kColumnCount),
-			_RowHeight() * (fStats.Cores().size() + 2)));
+			_RowHeight()
+				* (fStats.Cores().size() + fStats.Others().size() + 2)));
 }
 
 
@@ -129,6 +136,9 @@ CoresView::_DrawRow(const RowStats& row, float top)
 	_DrawText(row.hasRange
 		? FormatTemperature(row.max, fFahrenheit).c_str() : "–",
 		kMaxColumn, top);
+
+	if (!row.hasUsage)
+		return;
 
 	char text[32];
 	snprintf(text, sizeof(text), "%.0f %%", row.load * 100);

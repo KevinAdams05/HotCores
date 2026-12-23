@@ -103,12 +103,39 @@ CoreStats::Update(const SensorReading& reading,
 
 
 void
+CoreStats::AddOther(const std::string& name)
+{
+	RowStats row;
+	row.name = name;
+	row.hasUsage = false;
+	fOthers.push_back(row);
+}
+
+
+void
+CoreStats::UpdateOther(size_t index, const SensorReading& reading)
+{
+	if (index >= fOthers.size())
+		return;
+	if (reading.hasCurrent)
+		fOthers[index].SetTemperature(reading.current);
+	else
+		fOthers[index].ClearTemperature();
+}
+
+
+void
 CoreStats::ResetRange()
 {
 	fPackage.hasRange = false;
 	if (fPackage.hasTemperature)
 		fPackage.SetTemperature(fPackage.current);
 	for (RowStats& row : fRows) {
+		row.hasRange = false;
+		if (row.hasTemperature)
+			row.SetTemperature(row.current);
+	}
+	for (RowStats& row : fOthers) {
 		row.hasRange = false;
 		if (row.hasTemperature)
 			row.SetTemperature(row.current);
@@ -148,6 +175,8 @@ CsvHeader(const CoreStats& stats)
 		line += "," + row.name + " (C)," + row.name + " load (%),"
 			+ row.name + " frequency (MHz)";
 	}
+	for (const RowStats& row : stats.Others())
+		line += "," + row.name + " (C)";
 	return line + "\n";
 }
 
@@ -161,6 +190,8 @@ CsvCells(const RowStats& row)
 		snprintf(text, sizeof(text), "%.1f", row.current);
 		cells += text;
 	}
+	if (!row.hasUsage)
+		return cells;
 	snprintf(text, sizeof(text), ",%.0f,", row.load * 100);
 	cells += text;
 	if (row.frequency > 0)
@@ -174,6 +205,8 @@ CsvRow(const CoreStats& stats, const std::string& timestamp)
 {
 	std::string line = timestamp + CsvCells(stats.Package());
 	for (const RowStats& row : stats.Cores())
+		line += CsvCells(row);
+	for (const RowStats& row : stats.Others())
 		line += CsvCells(row);
 	return line + "\n";
 }

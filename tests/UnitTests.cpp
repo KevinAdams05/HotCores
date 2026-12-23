@@ -95,6 +95,22 @@ TestStats()
 
 	stats.ResetRange();
 	CHECK(Near(stats.Cores()[0].max, 31) && !stats.Cores()[1].hasRange);
+
+	stats.AddOther("Mainboard");
+	SensorReading board;
+	board.hasCurrent = true;
+	board.current = 38;
+	stats.UpdateOther(0, board);
+	board.current = 36;
+	stats.UpdateOther(0, board);
+	stats.UpdateOther(1, board);				// there is none: ignored
+	CHECK(stats.Others().size() == 1 && Near(stats.Others()[0].max, 38));
+	CHECK(Near(stats.Package().current, 60));	// not the processor's
+	CHECK(CsvRow(stats, "T") == "T,60.0,62,3000,31.0,75,1000,,50,3000,36.0\n");
+	stats.UpdateOther(0, SensorReading());
+	CHECK(!stats.Others()[0].hasTemperature);
+	stats.ResetRange();
+	CHECK(!stats.Others()[0].hasRange);
 }
 
 

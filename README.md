@@ -25,6 +25,7 @@ HotCores reads the thermal drivers of the system and has no driver of its own.
 |---|---|---|
 | Intel | `intel_cpu_thermal` | Each core, the package, and the critical temperature |
 | AMD (Zen and later) | `amd_thermal` | One temperature for the whole processor |
+| Toshiba AC100 (Arm) | `adt7461` | One temperature for the whole processor, or only the mainboard's where the processor's sensor does not work |
 | Others | `acpi_thermal` | An ACPI thermal zone, which may not be the processor |
 
 `intel_cpu_thermal` is part of RenkuOS since December 2026. Without it, an

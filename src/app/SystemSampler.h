@@ -6,6 +6,7 @@
 #define SYSTEM_SAMPLER_H
 
 #include <string>
+#include <vector>
 
 #include "CoreStats.h"
 
@@ -34,6 +35,7 @@ private:
 
 			void				_ReadTopology();
 			void				_FindSensor();
+			void				_AddOther(const char* name, int fd);
 	static	bool				_Read(int fd, SensorReading& reading);
 
 			CoreStats			fStats;
@@ -41,6 +43,7 @@ private:
 			int					fCoreCount;
 			int					fThreadCount;
 			int					fSensor;
+			std::vector<int>	fOthers;	// in the order of the rows
 			const char*			fSensorName;
 			float				fCritical;
 };

@@ -42,12 +42,14 @@ public:
 static void
 PrintRow(const RowStats& row)
 {
-	printf("%-8s", row.name.c_str());
+	printf("%-10s", row.name.c_str());
 	if (row.hasTemperature)
 		printf("%6.1f C", row.current);
 	else
 		printf("%8s", "-");
-	printf("%6.0f %%%8.0f MHz\n", row.load * 100, row.frequency / 1e6);
+	if (row.hasUsage)
+		printf("%6.0f %%%8.0f MHz", row.load * 100, row.frequency / 1e6);
+	putchar('\n');
 }
 
 
@@ -66,6 +68,8 @@ Print()
 		printf("Critical: %.1f C\n", sampler.Critical());
 	PrintRow(sampler.Stats().Package());
 	for (const RowStats& row : sampler.Stats().Cores())
+		PrintRow(row);
+	for (const RowStats& row : sampler.Stats().Others())
 		PrintRow(row);
 	return sampler.Stats().Package().hasTemperature ? 0 : 1;
 }

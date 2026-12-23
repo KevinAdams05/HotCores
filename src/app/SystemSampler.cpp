@@ -4,6 +4,7 @@
  */
 #include "SystemSampler.h"
 
+#include <Drivers.h>
 #include <OS.h>
 
 #include <algorithm>
@@ -11,6 +12,7 @@
 #include <fcntl.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/ioctl.h>
 #include <unistd.h>
 
 // In order of preference. The chipset sensor (pch_thermal) is left out on
@@ -47,6 +49,25 @@ ProcessorName()
 				result.find_last_not_of(' ') - start + 1);
 		}
 	}
+#elif defined(__arm__) || defined(__aarch64__)
+	uint32 count = 0;
+	if (get_cpu_topology_info(NULL, &count) == B_OK && count > 0) {
+		std::vector<cpu_topology_node_info> nodes(count);
+		if (get_cpu_topology_info(nodes.data(), &count) == B_OK) {
+			for (uint32 i = 0; i < count && i < nodes.size(); i++) {
+				if (nodes[i].type != B_TOPOLOGY_CORE)
+					continue;
+				// the main ID register: the part number is in bits 15-4
+				switch ((nodes[i].data.core.model >> 4) & 0xfff) {
+					case 0xc08:
+						return "Arm Cortex-A8";
+					case 0xc09:
+						return "Arm Cortex-A9";
+				}
+				return "Arm processor";
+			}
+		}
+	}
 #endif
 	return "Unknown processor";
 }
@@ -71,6 +92,8 @@ SystemSampler::~SystemSampler()
 {
 	if (fSensor >= 0)
 		close(fSensor);
+	for (int fd : fOthers)
+		close(fd);
 }
 
 
@@ -95,6 +118,12 @@ SystemSampler::Update()
 	}
 
 	fStats.Update(reading, cpus, now);
+
+	for (size_t i = 0; i < fOthers.size(); i++) {
+		SensorReading other;
+		_Read(fOthers[i], other);
+		fStats.UpdateOther(i, other);
+	}
 }
 
 
@@ -164,6 +193,36 @@ SystemSampler::_FindSensor()
 			close(fd);
 		}
 	}
+
+	if (getenv("HOTCORES_SENSOR_ROOT") != NULL)
+		return;
+
+	// The Toshiba AC100 has a sensor chip for the board and the processor. It
+	// names the one it reports: on some units the one of the processor does
+	// not work.
+	int fd = open("/dev/sensor/adt7461", O_RDONLY | O_CLOEXEC);
+	if (fd < 0)
+		return;
+	SensorReading reading;
+	char name[32] = {};
+	if (!_Read(fd, reading) || !reading.hasCurrent) {
+		close(fd);
+	} else if (ioctl(fd, B_GET_DEVICE_NAME, name, sizeof(name)) == 0
+		&& strcmp(name, "Board") == 0) {
+		_AddOther("Mainboard", fd);
+		fSensorName = "None for the CPU, only for the mainboard";
+	} else {
+		fSensor = fd;
+		fSensorName = "ADT7461";
+	}
+}
+
+
+void
+SystemSampler::_AddOther(const char* name, int fd)
+{
+	fOthers.push_back(fd);
+	fStats.AddOther(name);
 }
 
 
